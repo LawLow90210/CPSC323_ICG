@@ -12,7 +12,7 @@ pos = 0
 out = None
 
 # list of qualifiers
-QUALIFIERS = ('integer', 'boolean', 'real')
+QUALIFIERS = ('integer', 'boolean')
 # lis of operations
 OPERATORS = ('==', '!=', '>', '<', '<=', '>=')
 
@@ -96,9 +96,7 @@ def starts_statement():
 # starting functions
 
 def rat26f():
-    rule('<Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>')
-    opt_function_definitions()
-    expect('@')
+    rule('<Rat26F> -> <Opt Declaration List> @ <Statement List>')
     opt_declaration_list()
     expect('@')
     statement_list()
@@ -107,14 +105,6 @@ def rat26f():
 
 def empty():
     rule('<Empty> -> epsilon')
-
-def opt_function_definitions():
-    if is_('function'):
-        rule('<Opt Function Definitions> -> <Function Definitions>')
-        function_definitions()
-    else:
-        rule('<Opt Function Definitions> -> <Empty>')
-        empty()
 
 def opt_declaration_list():
     if cur_type() == 'keyword' and cur_lex().lower() in QUALIFIERS:
@@ -133,18 +123,6 @@ def opt_parameter_list():
         empty()
 
 # functions and parameters
-
-def function_definitions():
-    rule('<Function Definitions> -> <Function> <Function Definitions Prime>')
-    function()
-    function_definitions_prime()
-
-def function_definitions_prime():
-    if is_('function'):
-        rule('<Function Definitions Prime> -> <Function Definitions>')
-        function_definitions()
-    else:
-        rule('<Function Definitions Prime> -> epsilon')
 
 def function():
     rule('<Function> -> function <Identifier> ( <Opt Parameter List> ) <Opt Declaration List> <Body>')
@@ -175,11 +153,11 @@ def parameter():
     qualifier()
 
 def qualifier():                    # your old one was misspelled "quantifier"
-    rule('<Qualifier> -> integer | boolean | real')
+    rule('<Qualifier> -> integer | boolean')
     if cur_type() == 'keyword' and cur_lex().lower() in QUALIFIERS:
         advance()
     else:
-        error('Missing type', "expected 'integer', 'boolean' or 'real'")
+        error('Missing type', "expected 'integer' or 'boolean'")
 
 def body():
     rule('<Body> -> { <Statement List> }')
@@ -389,9 +367,6 @@ def primary():
         primary_prime()
     elif cur_type() == 'integer':
         rule('<Primary> -> <Integer>')
-        advance()
-    elif cur_type() == 'real':
-        rule('<Primary> -> <Real>')
         advance()
     elif is_('('):
         rule('<Primary> -> ( <Expression> )')
