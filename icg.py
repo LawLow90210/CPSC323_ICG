@@ -1,5 +1,10 @@
 import lexer
 
+#variables
+instr_table = dict.fromkeys(['address', 'op', 'oprnd'])
+memory_address = 1000
+
+
 def A():
     if token == id:
         save = token
@@ -36,17 +41,17 @@ def T’():
 
 def F():
     if token == id:
-        gen_instr(PUSHM, get_address (token))
+        gen_instr(PUSHM, get_address(token))
         lexer()
 
         else error_message(“id expected”)
 
 def gen_instr(op, oprnd):
 #instr_address shows the current insturction address is global
-    Instr_table [instr_address].address = inst_address
-    Instr_table [instr_address].op = op
-    Instr_table [instr_address].oprnd = oprnd
-    Instr_address = Instr_address + 1
+    instr_table[instr_address].address = inst_address
+    instr_table[instr_address].op = op
+    instr_table[instr_address].oprnd = oprnd
+    instr_address = Instr_address + 1
 
 def while_statement()
     if token == "while":
@@ -76,7 +81,7 @@ def C():
         lexer()
         E()
         # CONFUSED QUESTION
-    case op of
+        case op of
 
 < : gen_instr (LES, nil) 
 push_jumpstack (instr_address); /* another stack need */
@@ -92,7 +97,7 @@ else error_message (“ R token expected”);
 
 def back_patch(jump_addr):
     addr = pop_jumpstack()
-    Instr_table[addr].oprn = jump_addr
+    instr_table[addr].oprn = jump_addr
 
 def I():
     if token == "if":
