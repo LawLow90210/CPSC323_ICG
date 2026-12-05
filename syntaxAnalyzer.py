@@ -173,8 +173,15 @@ def print_symbol_table():
 # starting functions
 
 def rat26f():
+<<<<<<< HEAD
+    rule('<Rat26F> -> <Opt Declaration List> @ <Statement List>')
+    # rule('<Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>')
+    # opt_function_definitions()
+    # expect('@')
+=======
     rule('<Rat26F> -> @ <Opt Declaration List> @ <Statement List>')
     expect('@')
+>>>>>>> 3862d8b0f0b5dbb0381d24e16b253367c2df4300
     opt_declaration_list()
     expect('@')
     statement_list()
@@ -184,6 +191,17 @@ def rat26f():
 def empty():
     rule('<Empty> -> epsilon')
 
+<<<<<<< HEAD
+# def opt_function_definitions():
+#     if is_('function'):
+#         rule('<Opt Function Definitions> -> <Function Definitions>')
+#         function_definitions()
+#     else:
+#         rule('<Opt Function Definitions> -> <Empty>')
+#         empty()
+
+=======
+>>>>>>> 3862d8b0f0b5dbb0381d24e16b253367c2df4300
 def opt_declaration_list():
     if cur_type() == 'keyword' and cur_lex().lower() in QUALIFIERS:
         rule('<Opt Declaration List> -> <Declaration List>')
@@ -202,6 +220,21 @@ def opt_parameter_list():
 
 # functions and parameters
 
+<<<<<<< HEAD
+# def function_definitions():
+#     rule('<Function Definitions> -> <Function> <Function Definitions Prime>')
+#     function()
+#     function_definitions_prime()
+
+# def function_definitions_prime():
+#     if is_('function'):
+#         rule('<Function Definitions Prime> -> <Function Definitions>')
+#         function_definitions()
+#     else:
+#         rule('<Function Definitions Prime> -> epsilon')
+
+=======
+>>>>>>> 3862d8b0f0b5dbb0381d24e16b253367c2df4300
 def function():
     rule('<Function> -> function <Identifier> ( <Opt Parameter List> ) <Opt Declaration List> <Body>')
     expect('function')
@@ -504,6 +537,12 @@ def primary():
         # generates instruction for PUHSI
         gen_instr('PUSHI', int(cur_lex()))  
         advance()
+<<<<<<< HEAD
+    # elif cur_type() == 'real':
+    #     rule('<Primary> -> <Real>')
+    #     advance()
+=======
+>>>>>>> 3862d8b0f0b5dbb0381d24e16b253367c2df4300
     elif is_('('):
         rule('<Primary> -> ( <Expression> )')
         advance()

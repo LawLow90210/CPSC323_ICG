@@ -176,6 +176,21 @@ def tokenize(text):
 
 # main testing location
 
+<<<<<<< HEAD
+# with open(test_input, 'r') as file:
+#     input_text = file.read()
+
+# #tokens = lex(input_text)
+# i = 0
+# with open(test_output, 'w') as output:
+#     output.write(f'{"token":<15}lexeme\n')
+#     output.write('-' * 25 + '\n')
+#     while True:
+#         token_type, lexeme, i = lex(input_text, i)
+#         if token_type is None:
+#             break
+#         output.write(f'{token_type:<15}\t{lexeme}\n')
+=======
 if __name__ == '__main__':
     with open(test_input, 'r') as file:
         input_text = file.read()
@@ -190,6 +205,7 @@ if __name__ == '__main__':
             if token_type is None:
                 break
             output.write(f'{token_type:<15}\t{lexeme}\n')
+>>>>>>> 3862d8b0f0b5dbb0381d24e16b253367c2df4300
 
 
                 
