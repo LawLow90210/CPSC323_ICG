@@ -1,0 +1,8 @@
+while (i < 10) {
+i = i + 1;
+sum = i + i
+}
+@
+integer i, sum; !declarations!
+@
+put (sum + max);
