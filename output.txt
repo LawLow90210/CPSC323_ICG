@@ -165,3 +165,28 @@ Identifier     MemoryLocation   Type
 i              10000            integer
 max            10001            integer
 sum            10002            integer
+
+Assembly Code Listing
+1    PUSHI 0
+2    POPM 10002
+3    PUSHI 1
+4    POPM 10000
+5    STDIN
+6    POPM 10001
+7    PUSHM 10000
+8    PUSHM 10001
+9    LES
+10   JUMPZ
+11   PUSHM 10002
+12   PUSHM 10000
+13   ADD
+14   POPM 10002
+15   PUSHM 10000
+16   PUSHI 1
+17   ADD
+18   POPM 10000
+19   JUMP 7
+20   PUSHM 10002
+21   PUSHM 10001
+22   ADD
+23   STDOUT

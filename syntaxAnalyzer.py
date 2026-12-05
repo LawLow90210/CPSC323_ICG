@@ -17,6 +17,8 @@ out = None
 QUALIFIERS = ('integer', 'boolean')
 # lis of operations
 OPERATORS = ('==', '!=', '>', '<', '<=', '>=')
+#list of relop instructuions
+RELOP_INSTR = {'<': 'LES', '>': 'GRT', '==': 'EQU','!=': 'NEQ', '<=': 'LEQ', '>=': 'GEQ'}
 
 # special error class for when parsing fails
 class ParseError(Exception):
@@ -37,6 +39,14 @@ symbol_table = {}
 
 # this will track the memory address
 memory_address = 10000
+
+# creating an array to stor ethe instructions for the gen instructions ufnction
+# formatting note: index 1 is the first instruction bcuz the instructions say so lol
+instr_table = [None] * 1001
+instr_address = 1
+
+#this helps do jumping :))
+jump_stack = []
 
 #helper functions
 
@@ -114,6 +124,35 @@ def insert(lexeme, type_):
     symbol_table[lexeme] = {'address': memory_address, 'type': type_}
     #increments memory address so its ready to be given to the next insert
     memory_address += 1
+
+# uhh function for generating instructions and filling the instr table
+def gen_instr(op, oprnd=None):
+    global instr_address
+    instr_table[instr_address] = {'address': instr_address, 'op': op, 'oprnd': oprnd}
+    instr_address += 1
+
+# appends to the jumpstack 
+def push_jumpstack(addr):
+    jump_stack.append(addr)
+
+# pops from tyhe jumpstack
+def pop_jumpstack():
+    return jump_stack.pop()
+
+# backpatch to help with jumping
+def back_patch(jump_address):
+    addr = pop_jumpstack()
+    jump_addr = instr_table[addr]['oprnd']
+
+# function that prints the instructions
+def print_instructions():
+    out.write('\nAssembly Code Listing\n')
+    for i in range(1, instr_address):
+        ins = instr_table[i]
+        if ins['oprnd'] is None:
+            out.write(f'{ins["address"]:<5}{ins["op"]}\n')
+        else:
+            out.write(f'{ins["address"]:<5}{ins["op"]} {ins["oprnd"]}\n')
 
 #prints out symbol table 
 def print_symbol_table():
@@ -228,12 +267,17 @@ def declaration():
     #giving the type to ID so it knows which type it has bcuz it needs to different stuff w it depending on the tyep
     identifiers(t)
 
-def identifiers(current_type=None):
+def identifiers(current_type=None, read=False):
     rule('<IDs> -> <Identifier> <IDs Prime>')
+    # save name so its easier to read
+    name = cur_lex()
     identifier(current_type)
-    identifiers_prime(current_type)
+    if read:
+        gen_instr('STDIN')
+        gen_instr('POPM', symbol_table[name]['address'])
+    identifiers_prime(current_type, read)
 
-def identifiers_prime(current_type=None):
+def identifiers_prime(current_type=None, read=False):
     if is_(','):
         rule('<IDs Prime> -> , <IDs>')
         advance()
@@ -296,9 +340,13 @@ def compound():
 
 def assign():
     rule('<Assign> -> <Identifier> = <Expression> ;')
+    # saves name so easier to read
+    name = cur_lex()
     identifier()
     expect('=')
     expression()
+    # gen instru to POPM
+    gen_instr('POPM', symbol_table[name]['address'])
     expect(';')
 
 def function_if():
@@ -341,6 +389,8 @@ def function_print():
     expect('put')
     expect('(')
     expression()
+    # gen instr for STD OUT
+    gen_instr('STDOUT')
     expect(')')
     expect(';')
 
@@ -348,30 +398,41 @@ def scan():
     rule('<Scan> -> get ( <IDs> ) ;')
     expect('get')
     expect('(')
-    identifiers()
+    identifiers(read=True)
     expect(')')
     expect(';')
 
 def function_while():
     rule('<While> -> while ( <Condition> ) <Statement>')
+    addr = instr_address
     expect('while')
     expect('(')
     condition()
     expect(')')
     statement()
+    gen_instr('JUMP', addr)
+    back_patch(instr_address)
 
 # Conditions and expressions
 
 def condition():
     rule('<Condition> -> <Expression> <Relop> <Expression>')
     expression()
-    relop()
+    op = relop()
     expression()
+    # gen instr for relop
+    gen_instr(RELOP_INSTR[op])
+    # pushes to the jujpstakc
+    push_jumpstack(instr_address)
+    gen_instr('JUMPZ')
 
 def relop():
     rule('<Relop> -> == | != | > | < | <= | >=')
     if cur_type() == 'operator' and cur_lex() in OPERATORS:
+        # save current operator
+        op = cur_lex()
         advance()
+        return op
     else:
         error('Missing operator', 'expected a relational operator')
 
@@ -383,8 +444,14 @@ def expression():
 def expression_prime():
     if is_('+') or is_('-'):
         rule(f'<Expression Prime> -> {cur_lex()} <Term> <Expression Prime>')
+        # chooses which operator 
+        if cur_lex() == '+':
+            op = 'ADD' 
+        else:
+            'SUB' 
         advance()
         term()
+        gen_instr(op)
         expression_prime()
     else:
         rule('<Expression Prime> -> epsilon')
@@ -397,8 +464,14 @@ def term():
 def term_prime():
     if is_('*') or is_('/'):
         rule(f'<Term Prime> -> {cur_lex()} <Factor> <Term Prime>')
+        # defining operator
+        if cur_lex() == '*':
+            op = 'MUL'
+        else:
+            'DIV'
         advance()
         factor()
+        gen_instr(op)
         term_prime()
     else:
         rule('<Term Prime> -> epsilon')
@@ -407,7 +480,12 @@ def factor():
     if is_('-'):
         rule('<Factor> -> - <Primary>')
         advance()
+        # pushes 0
+        gen_instr('PUSHI', 0)
+        # then pushes the # 
         primary()
+        # now subtracts
+        gen_instr('SUB')
     else:
         rule('<Factor> -> <Primary>')
         primary()
@@ -415,10 +493,16 @@ def factor():
 def primary():
     if cur_type() == 'identifier':
         rule('<Primary> -> <Identifier> <Primary Prime>')
+        # easier to read, get name for gen instru
+        name = cur_lex()
         identifier()
+        # generates instruction for PUSHM
+        gen_instr('PUSHM', symbol_table[name]['address'])
         primary_prime()
     elif cur_type() == 'integer':
         rule('<Primary> -> <Integer>')
+        # generates instruction for PUHSI
+        gen_instr('PUSHI', int(cur_lex()))  
         advance()
     elif is_('('):
         rule('<Primary> -> ( <Expression> )')
@@ -456,6 +540,7 @@ def run(in_name, out_name):
             rat26f()
             out.write('\nParsing finished: no syntax errors found.\n')
             print_symbol_table()
+            print_instructions()
         except ParseError as e:
             out.write('\n' + str(e) + '\n')   # error type, line, token, lexeme
 
