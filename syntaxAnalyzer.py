@@ -10,6 +10,8 @@ tokens = []
 pos = 0
 # the output file
 out = None
+#saves the current type, has underscore at end cuz it shouldnt be easily edited
+# current_type = None
 
 # list of qualifiers
 QUALIFIERS = ('integer', 'boolean')
@@ -26,6 +28,15 @@ test_input = 'easyInput02.txt'
 # test_input = 'hardInput.txt'
 # test_input = 'hardInput.txt'
 test_output = 'output.txt'
+
+#### Starts stuff for ICG
+
+# lexeme -> {'address': ..., 'type': ...} 
+# this is the format for the dictionary
+symbol_table = {}
+
+# this will track the memory address
+memory_address = 10000
 
 #helper functions
 
@@ -85,6 +96,33 @@ def starts_statement():
     return (cur_type() == 'identifier' or
             any(is_(x) for x in ('{', 'if', 'return', 'put', 'get', 'while')))
 
+# symbol table helpers
+
+# checks whether an ID is already in the table
+def lookup(lexeme):
+    return lexeme in symbol_table
+
+# insert an ID if there isnt already one in the table
+def insert(lexeme, type_):
+    # using global so that a new local variable isnt created and this function uses the one at the top
+    global memory_address
+    #check if lexeme already exists using lookup funct
+    #gives an error if it does
+    if lookup(lexeme):
+        error('Error', f"'{lexeme}' is already declared")
+    #inserts this lexeme into the symbol table yay
+    symbol_table[lexeme] = {'address': memory_address, 'type': type_}
+    #increments memory address so its ready to be given to the next insert
+    memory_address += 1
+
+#prints out symbol table 
+def print_symbol_table():
+    out.write('\nSymbol Table\n')
+    out.write(f'{"Identifier":<15}{"MemoryLocation":<17}Type\n')
+    for lexeme, info in symbol_table.items():
+        out.write(f'{lexeme:<15}{info["address"]:<17}{info["type"]}\n')
+    
+
 
 #Naming Conventions:
 # * when printing a statement, capitalize functions and if they are a function prime write as "Function Prime"
@@ -96,10 +134,15 @@ def starts_statement():
 # starting functions
 
 def rat26f():
+<<<<<<< HEAD
     rule('<Rat26F> -> <Opt Declaration List> @ <Statement List>')
     # rule('<Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>')
     # opt_function_definitions()
     # expect('@')
+=======
+    rule('<Rat26F> -> @ <Opt Declaration List> @ <Statement List>')
+    expect('@')
+>>>>>>> 3862d8b0f0b5dbb0381d24e16b253367c2df4300
     opt_declaration_list()
     expect('@')
     statement_list()
@@ -109,6 +152,7 @@ def rat26f():
 def empty():
     rule('<Empty> -> epsilon')
 
+<<<<<<< HEAD
 # def opt_function_definitions():
 #     if is_('function'):
 #         rule('<Opt Function Definitions> -> <Function Definitions>')
@@ -117,6 +161,8 @@ def empty():
 #         rule('<Opt Function Definitions> -> <Empty>')
 #         empty()
 
+=======
+>>>>>>> 3862d8b0f0b5dbb0381d24e16b253367c2df4300
 def opt_declaration_list():
     if cur_type() == 'keyword' and cur_lex().lower() in QUALIFIERS:
         rule('<Opt Declaration List> -> <Declaration List>')
@@ -135,6 +181,7 @@ def opt_parameter_list():
 
 # functions and parameters
 
+<<<<<<< HEAD
 # def function_definitions():
 #     rule('<Function Definitions> -> <Function> <Function Definitions Prime>')
 #     function()
@@ -147,6 +194,8 @@ def opt_parameter_list():
 #     else:
 #         rule('<Function Definitions Prime> -> epsilon')
 
+=======
+>>>>>>> 3862d8b0f0b5dbb0381d24e16b253367c2df4300
 def function():
     rule('<Function> -> function <Identifier> ( <Opt Parameter List> ) <Opt Declaration List> <Body>')
     expect('function')
@@ -178,7 +227,10 @@ def parameter():
 def qualifier():                    # your old one was misspelled "quantifier"
     rule('<Qualifier> -> integer | boolean')
     if cur_type() == 'keyword' and cur_lex().lower() in QUALIFIERS:
+        current_type = cur_lex().lower()
         advance()
+        return current_type
+        
     else:
         error('Missing type', "expected 'integer' or 'boolean'")
 
@@ -205,28 +257,38 @@ def declaration_list_prime():
 
 def declaration():
     rule('<Declaration> -> <Qualifier> <IDs>')
-    qualifier()
-    identifiers()
+    t = qualifier()
+    #giving the type to ID so it knows which type it has bcuz it needs to different stuff w it depending on the tyep
+    identifiers(t)
 
-def identifiers():
+def identifiers(current_type=None):
     rule('<IDs> -> <Identifier> <IDs Prime>')
-    identifier()
-    identifiers_prime()
+    identifier(current_type)
+    identifiers_prime(current_type)
 
-def identifiers_prime():
+def identifiers_prime(current_type=None):
     if is_(','):
         rule('<IDs Prime> -> , <IDs>')
         advance()
-        identifiers()
+        identifiers(current_type)
     else:
         rule('<IDs Prime> -> epsilon')
 
-def identifier():                   # replaces your "return" stub
-    if cur_type() == 'identifier':
-        advance()
+def identifier(current_type=None):                   
+    # check if current_type is not an ID
+    if cur_type() != 'identifier':
+        error('No Identifier', 'expected an identifier')
+    #saves the name of the current lexeme
+    name = cur_lex()
+    #if there is a type, then insert the id and the type into the symbol table :))
+    if current_type != None:
+        insert(name, current_type)
     else:
-        error('Missing identifier', 'expected an identifier')
+        if not lookup(name):
+            error('Confused', f"'{name}' used before declaration")
+    advance()
 
+    
 # Statements
 
 def statement_list():
@@ -386,14 +448,17 @@ def factor():
 def primary():
     if cur_type() == 'identifier':
         rule('<Primary> -> <Identifier> <Primary Prime>')
-        advance()
+        identifier()
         primary_prime()
     elif cur_type() == 'integer':
         rule('<Primary> -> <Integer>')
         advance()
+<<<<<<< HEAD
     # elif cur_type() == 'real':
     #     rule('<Primary> -> <Real>')
     #     advance()
+=======
+>>>>>>> 3862d8b0f0b5dbb0381d24e16b253367c2df4300
     elif is_('('):
         rule('<Primary> -> ( <Expression> )')
         advance()
@@ -429,6 +494,7 @@ def run(in_name, out_name):
             show_token()                 # print the first token
             rat26f()
             out.write('\nParsing finished: no syntax errors found.\n')
+            print_symbol_table()
         except ParseError as e:
             out.write('\n' + str(e) + '\n')   # error type, line, token, lexeme
 
@@ -436,6 +502,7 @@ if __name__ == '__main__':
     infile = sys.argv[1] if len(sys.argv) > 1 else test_input
     outfile = sys.argv[2] if len(sys.argv) > 2 else test_output
     run(infile, outfile)
+
 
 
 	
