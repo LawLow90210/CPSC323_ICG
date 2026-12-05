@@ -97,9 +97,6 @@ def lex(text, i):
         else:
             # set next_char to something that is not a digit
             next_digit = 'None' 
-        
-        #tracks how many dots
-        dot_counter = 0
 
         #ignoring whitespaces
         if text[i].isspace():
@@ -128,20 +125,7 @@ def lex(text, i):
     if char in separators:
         return 'separator', char, i + 1 #returns to the OG call, and moves one space over
 
-    #for numbers with multiple dots
-    j = i
-    while (char.isdigit() or char == '.'):
-        print('entered while loop')
-        if char == '.':
-            print(char)
-            dot_counter + 1
-        if char.isdigit and j < len(text):
-            print(char)
-            j + 1
-        char = text[j]
-    if dot_counter > 1:
-        dot_counter = 0
-        return 'unknown', char, i+1
+    
     # for ID and keywords
     if char.isalpha(): # if character is in the alphabet
         #call the FSM !! :)
@@ -155,20 +139,8 @@ def lex(text, i):
     #for ints and reals
     if char.isdigit() or (char == '.' and next_digit.isdigit()) : #if character is a digit
         token_type, end = number_fsm.run(text, i)
-        print(char)
-        print(end)
-        # check that the number doesnt have more than one dot
-        if char == '.':
-            print(char)
-            print(end)
-            dot_counter + 1
-            print('entered dot incrementer')
-        if dot_counter > 1:
-            print('entered too many dots')
-            return 'unknown', text[i:end], end
         #check that a number isnt attempting to start an ID
         if end < len(text) and (text[end].isalpha() or text[end] == '_'):
-            print('entered second if statement')
             bad_end = word_end(text, end) #tracks when it ended
             return 'unknown', text[i:bad_end], bad_end # calls OG call and returns token unknkown, move i, and where it ended
         
@@ -182,22 +154,42 @@ def lex(text, i):
     #returns any unknown characters as an unknown token, but still continues
     return 'unknown', char, i+1 
 
+# tokenize function
+def tokenize(text):
+    tokens = []
+    i = 0
+    while True:
+        token_type, lexeme, i = lex(text, i)
+        if token_type is None:
+            break
+
+        #finds the start of the lexeme for the line counter
+        start = i - len(lexeme)
+
+        # counts the amount of new lines before the lexeme
+        line = text.count('\n', 0, start) + 1
+
+        tokens.append((token_type, lexeme, line))
+    tokens.append(('eof', '', text.count('\n') + 1))
+    return tokens
+
 
 # main testing location
 
-with open(test_input, 'r') as file:
-    input_text = file.read()
+if __name__ == '__main__':
+    with open(test_input, 'r') as file:
+        input_text = file.read()
 
-#tokens = lex(input_text)
-i = 0
-with open(test_output, 'w') as output:
-    output.write(f'{"token":<15}lexeme\n')
-    output.write('-' * 25 + '\n')
-    while True:
-        token_type, lexeme, i = lex(input_text, i)
-        if token_type is None:
-            break
-        output.write(f'{token_type:<15}\t{lexeme}\n')
+    #tokens = lex(input_text)
+    i = 0
+    with open(test_output, 'w') as output:
+        output.write(f'{"token":<15}lexeme\n')
+        output.write('-' * 25 + '\n')
+        while True:
+            token_type, lexeme, i = lex(input_text, i)
+            if token_type is None:
+                break
+            output.write(f'{token_type:<15}\t{lexeme}\n')
 
 
                 
