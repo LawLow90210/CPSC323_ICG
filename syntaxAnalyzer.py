@@ -71,7 +71,7 @@ def is_(lexeme):
 
 # writes the token to the output file
 def show_token():
-    if cur_type() != 'eof':
+    if SWITCH and cur_type() != 'eof':
         out.write(f'Token: {cur_type().capitalize():<12} Lexeme: {cur_lex()}\n')
 
 # moves to the next token instead of using lexer since that wasn't working
@@ -128,8 +128,16 @@ def insert(lexeme, type_):
 # uhh function for generating instructions and filling the instr table
 def gen_instr(op, oprnd=None):
     global instr_address
+    # the instruct table only hoolds 1000 instructions, this crashes it if we pass that much
+    if instr_address >= len(instr_table):
+        error('Too Many Instructions', 'Instruction table is full')
     instr_table[instr_address] = {'address': instr_address, 'op': op, 'oprnd': oprnd}
     instr_address += 1
+
+# function for type checking, adding ints both should be ints
+def check_arithmetic(left, right):
+    if left != 'integer' or right != 'integer':
+        error('Different Types', f'arithmetic needs to integers, got {left} and {right}')
 
 # appends to the jumpstack 
 def push_jumpstack(addr):
@@ -173,15 +181,8 @@ def print_symbol_table():
 # starting functions
 
 def rat26f():
-<<<<<<< HEAD
-    rule('<Rat26F> -> <Opt Declaration List> @ <Statement List>')
-    # rule('<Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>')
-    # opt_function_definitions()
-    # expect('@')
-=======
     rule('<Rat26F> -> @ <Opt Declaration List> @ <Statement List>')
     expect('@')
->>>>>>> 3862d8b0f0b5dbb0381d24e16b253367c2df4300
     opt_declaration_list()
     expect('@')
     statement_list()
@@ -191,17 +192,6 @@ def rat26f():
 def empty():
     rule('<Empty> -> epsilon')
 
-<<<<<<< HEAD
-# def opt_function_definitions():
-#     if is_('function'):
-#         rule('<Opt Function Definitions> -> <Function Definitions>')
-#         function_definitions()
-#     else:
-#         rule('<Opt Function Definitions> -> <Empty>')
-#         empty()
-
-=======
->>>>>>> 3862d8b0f0b5dbb0381d24e16b253367c2df4300
 def opt_declaration_list():
     if cur_type() == 'keyword' and cur_lex().lower() in QUALIFIERS:
         rule('<Opt Declaration List> -> <Declaration List>')
@@ -219,22 +209,6 @@ def opt_parameter_list():
         empty()
 
 # functions and parameters
-
-<<<<<<< HEAD
-# def function_definitions():
-#     rule('<Function Definitions> -> <Function> <Function Definitions Prime>')
-#     function()
-#     function_definitions_prime()
-
-# def function_definitions_prime():
-#     if is_('function'):
-#         rule('<Function Definitions Prime> -> <Function Definitions>')
-#         function_definitions()
-#     else:
-#         rule('<Function Definitions Prime> -> epsilon')
-
-=======
->>>>>>> 3862d8b0f0b5dbb0381d24e16b253367c2df4300
 def function():
     rule('<Function> -> function <Identifier> ( <Opt Parameter List> ) <Opt Declaration List> <Body>')
     expect('function')
@@ -377,7 +351,9 @@ def assign():
     name = cur_lex()
     identifier()
     expect('=')
-    expression()
+    t = expression()
+    if symbol_table[name]['type'] != t:
+        error('Different Types', f"cannot assign {t} to '{name}' which is {symbol_table[name]['type']}")
     # gen instru to POPM
     gen_instr('POPM', symbol_table[name]['address'])
     expect(';')
@@ -395,11 +371,25 @@ def if_prime():
     if is_('fi'):
         rule('<If Prime> -> fi')
         advance()
+        # the instruction after the body for JUMPZ
+        # this is for if the if condition is false
+        back_patch(instr_address)
     elif is_('else'):
         rule('<If Prime> -> else <Statement> fi')
         advance()
+        # this starts the else condition
+        # when the if is false, we jump here to the else condition
+        #this is helped by the backpatch before which tells us to jump here
+        back_patch(instr_address + 1)
+        # push the address so we know where to jump
+        push_jumpstack(instr_address)
+        # this is the jump instruction
+        gen_instr('JUMP')
         statement()
         expect('fi')
+        # this is where to jump if we went through the if body as normal,
+        # and skipped the else
+        back_patch(instr_address)
     else:
         error('Missing symbol', "expected 'fi' or 'else'")
 
@@ -450,9 +440,11 @@ def function_while():
 
 def condition():
     rule('<Condition> -> <Expression> <Relop> <Expression>')
-    expression()
+    left = expression()
     op = relop()
-    expression()
+    right = expression()
+    if left != right:
+        error('Different Types', f'cannot compare {left} with {right}')
     # gen instr for relop
     gen_instr(RELOP_INSTR[op])
     # pushes to the jujpstakc
@@ -471,10 +463,11 @@ def relop():
 
 def expression():
     rule('<Expression> -> <Term> <Expression Prime>')
-    term()
-    expression_prime()
+    # save as var for tyep checking
+    t = term()
+    return expression_prime(t)
 
-def expression_prime():
+def expression_prime(left):
     if is_('+') or is_('-'):
         rule(f'<Expression Prime> -> {cur_lex()} <Term> <Expression Prime>')
         # chooses which operator 
@@ -483,18 +476,23 @@ def expression_prime():
         else:
             'SUB' 
         advance()
-        term()
+        # saving as var for type checking
+        right = term()
+        check_arithmetic(left, right)
         gen_instr(op)
-        expression_prime()
+        # is an integer after 
+        return expression_prime('integer')
     else:
         rule('<Expression Prime> -> epsilon')
+        return left
 
 def term():
     rule('<Term> -> <Factor> <Term Prime>')
-    factor()
-    term_prime()
+    # saving as var for type checking
+    t = factor()
+    return term_prime(t)
 
-def term_prime():
+def term_prime(left):
     if is_('*') or is_('/'):
         rule(f'<Term Prime> -> {cur_lex()} <Factor> <Term Prime>')
         # defining operator
@@ -505,9 +503,11 @@ def term_prime():
         advance()
         factor()
         gen_instr(op)
-        term_prime()
+        # the result will be an integer so we return that
+        return term_prime('integer')
     else:
         rule('<Term Prime> -> epsilon')
+        return left
 
 def factor():
     if is_('-'):
@@ -515,8 +515,9 @@ def factor():
         advance()
         # pushes 0
         gen_instr('PUSHI', 0)
-        # then pushes the # 
-        primary()
+        # then pushes the # and saves to a var to help w type checking
+        t = primary()
+        check_arithmetic('integer', t)
         # now subtracts
         gen_instr('SUB')
     else:
@@ -532,28 +533,27 @@ def primary():
         # generates instruction for PUSHM
         gen_instr('PUSHM', symbol_table[name]['address'])
         primary_prime()
+        return symbol_table[name]['type']
     elif cur_type() == 'integer':
         rule('<Primary> -> <Integer>')
         # generates instruction for PUHSI
         gen_instr('PUSHI', int(cur_lex()))  
         advance()
-<<<<<<< HEAD
-    # elif cur_type() == 'real':
-    #     rule('<Primary> -> <Real>')
-    #     advance()
-=======
->>>>>>> 3862d8b0f0b5dbb0381d24e16b253367c2df4300
+        return 'integer'
     elif is_('('):
         rule('<Primary> -> ( <Expression> )')
         advance()
-        expression()
+        t = expression()
         expect(')')
+        return t
     elif is_('true'):
         rule('<Primary> -> true')
         advance()
+        return 'boolean'
     elif is_('false'):
         rule('<Primary> -> false')
         advance()
+        return 'boolean'
     else:
         error('Invalid expression', 'expected an identifier, number, ( , true or false')
 
@@ -578,8 +578,9 @@ def run(in_name, out_name):
             show_token()                 # print the first token
             rat26f()
             out.write('\nParsing finished: no syntax errors found.\n')
-            print_symbol_table()
+            # print functions for the output file
             print_instructions()
+            print_symbol_table()
         except ParseError as e:
             out.write('\n' + str(e) + '\n')   # error type, line, token, lexeme
 
