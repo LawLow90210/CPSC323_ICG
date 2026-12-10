@@ -13,11 +13,12 @@ math = (op - sum) / op2;
 pi = 22/7;
 math = math * pi;
 get (max);
-while (i < max) 
-if (trueCheck = true)
-sum = sum + i;
+while (i < max) {
+if (trueCheck == true)
 trueCheck = false;
-else (trueCheck = false)
-i = i + 1;
+else
 trueCheck = true;
+fi
+i = i + 1;
+}
 put (sum + max);

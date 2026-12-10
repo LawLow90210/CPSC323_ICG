@@ -1,4 +1,16 @@
 @
-integer sum; !declarations!
+boolean sum; !declarations!
+integer i;
 @
-sum = 0;
+
+sum = true;
+i = 1;
+
+while (i < 10) {
+if (sum == True)
+sum = False;
+else
+sum = True;
+fi
+i = i + 1;
+}

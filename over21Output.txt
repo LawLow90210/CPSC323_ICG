@@ -62,5 +62,336 @@ Token: Integer      Lexeme: 1
 Token: Separator    Lexeme: ;
 <Term Prime> -> epsilon
 <Expression Prime> -> epsilon
+Token: Identifier   Lexeme: i
+<Statement List Prime> -> <Statement List>
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <Assign>
+<Assign> -> <Identifier> = <Expression> ;
+Token: Operator     Lexeme: =
+Token: Integer      Lexeme: 1
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Integer>
+Token: Separator    Lexeme: ;
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: Identifier   Lexeme: trueCheck
+<Statement List Prime> -> <Statement List>
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <Assign>
+<Assign> -> <Identifier> = <Expression> ;
+Token: Operator     Lexeme: =
+Token: Keyword      Lexeme: false
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> false
+Token: Separator    Lexeme: ;
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: Identifier   Lexeme: op
+<Statement List Prime> -> <Statement List>
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <Assign>
+<Assign> -> <Identifier> = <Expression> ;
+Token: Operator     Lexeme: =
+Token: Integer      Lexeme: 2
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Integer>
+Token: Separator    Lexeme: ;
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: Identifier   Lexeme: op2
+<Statement List Prime> -> <Statement List>
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <Assign>
+<Assign> -> <Identifier> = <Expression> ;
+Token: Operator     Lexeme: =
+Token: Identifier   Lexeme: i
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Identifier> <Primary Prime>
+Token: Separator    Lexeme: ;
+<Primary Prime> -> epsilon
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: Identifier   Lexeme: math
+<Statement List Prime> -> <Statement List>
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <Assign>
+<Assign> -> <Identifier> = <Expression> ;
+Token: Operator     Lexeme: =
+Token: Separator    Lexeme: (
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> ( <Expression> )
+Token: Identifier   Lexeme: op
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Identifier> <Primary Prime>
+Token: Operator     Lexeme: -
+<Primary Prime> -> epsilon
+<Term Prime> -> epsilon
+<Expression Prime> -> - <Term> <Expression Prime>
+Token: Identifier   Lexeme: sum
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Identifier> <Primary Prime>
+Token: Separator    Lexeme: )
+<Primary Prime> -> epsilon
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: Operator     Lexeme: /
+<Term Prime> -> / <Factor> <Term Prime>
+Token: Identifier   Lexeme: op2
+<Factor> -> <Primary>
+<Primary> -> <Identifier> <Primary Prime>
+Token: Separator    Lexeme: ;
+<Primary Prime> -> epsilon
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: Identifier   Lexeme: pi
+<Statement List Prime> -> <Statement List>
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <Assign>
+<Assign> -> <Identifier> = <Expression> ;
+Token: Operator     Lexeme: =
+Token: Integer      Lexeme: 22
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Integer>
+Token: Operator     Lexeme: /
+<Term Prime> -> / <Factor> <Term Prime>
+Token: Integer      Lexeme: 7
+<Factor> -> <Primary>
+<Primary> -> <Integer>
+Token: Separator    Lexeme: ;
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: Identifier   Lexeme: math
+<Statement List Prime> -> <Statement List>
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <Assign>
+<Assign> -> <Identifier> = <Expression> ;
+Token: Operator     Lexeme: =
+Token: Identifier   Lexeme: math
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Identifier> <Primary Prime>
+Token: Operator     Lexeme: *
+<Primary Prime> -> epsilon
+<Term Prime> -> * <Factor> <Term Prime>
+Token: Identifier   Lexeme: pi
+<Factor> -> <Primary>
+<Primary> -> <Identifier> <Primary Prime>
+Token: Separator    Lexeme: ;
+<Primary Prime> -> epsilon
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: Keyword      Lexeme: get
+<Statement List Prime> -> <Statement List>
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <Scan>
+<Scan> -> get ( <IDs> ) ;
+Token: Separator    Lexeme: (
+Token: Identifier   Lexeme: max
+<IDs> -> <Identifier> <IDs Prime>
+Token: Separator    Lexeme: )
+<IDs Prime> -> epsilon
+Token: Separator    Lexeme: ;
+Token: Keyword      Lexeme: while
+<Statement List Prime> -> <Statement List>
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <While>
+<While> -> while ( <Condition> ) <Statement>
+Token: Separator    Lexeme: (
+Token: Identifier   Lexeme: i
+<Condition> -> <Expression> <Relop> <Expression>
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Identifier> <Primary Prime>
+Token: Operator     Lexeme: <
+<Primary Prime> -> epsilon
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+<Relop> -> == | != | > | < | <= | >=
+Token: Identifier   Lexeme: max
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Identifier> <Primary Prime>
+Token: Separator    Lexeme: )
+<Primary Prime> -> epsilon
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: Separator    Lexeme: {
+<Statement> -> <Compound>
+<Compound> -> { <Statement List> }
+Token: Keyword      Lexeme: if
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <If>
+<If> -> if ( <Condition> ) <Statement> <If Prime>
+Token: Separator    Lexeme: (
+Token: Identifier   Lexeme: trueCheck
+<Condition> -> <Expression> <Relop> <Expression>
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Identifier> <Primary Prime>
+Token: Operator     Lexeme: ==
+<Primary Prime> -> epsilon
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+<Relop> -> == | != | > | < | <= | >=
+Token: Keyword      Lexeme: true
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> true
+Token: Separator    Lexeme: )
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: Identifier   Lexeme: trueCheck
+<Statement> -> <Assign>
+<Assign> -> <Identifier> = <Expression> ;
+Token: Operator     Lexeme: =
+Token: Keyword      Lexeme: false
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> false
+Token: Separator    Lexeme: ;
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: Keyword      Lexeme: else
+<If Prime> -> else <Statement> fi
+Token: Identifier   Lexeme: trueCheck
+<Statement> -> <Assign>
+<Assign> -> <Identifier> = <Expression> ;
+Token: Operator     Lexeme: =
+Token: Keyword      Lexeme: true
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> true
+Token: Separator    Lexeme: ;
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: Keyword      Lexeme: fi
+Token: Identifier   Lexeme: i
+<Statement List Prime> -> <Statement List>
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <Assign>
+<Assign> -> <Identifier> = <Expression> ;
+Token: Operator     Lexeme: =
+Token: Identifier   Lexeme: i
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Identifier> <Primary Prime>
+Token: Operator     Lexeme: +
+<Primary Prime> -> epsilon
+<Term Prime> -> epsilon
+<Expression Prime> -> + <Term> <Expression Prime>
+Token: Integer      Lexeme: 1
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Integer>
+Token: Separator    Lexeme: ;
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: Separator    Lexeme: }
+<Statement List Prime> -> epsilon
+Token: Keyword      Lexeme: put
+<Statement List Prime> -> <Statement List>
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <Print>
+<Print> -> put ( <Expression> ) ;
+Token: Separator    Lexeme: (
+Token: Identifier   Lexeme: sum
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Identifier> <Primary Prime>
+Token: Operator     Lexeme: +
+<Primary Prime> -> epsilon
+<Term Prime> -> epsilon
+<Expression Prime> -> + <Term> <Expression Prime>
+Token: Identifier   Lexeme: max
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Identifier> <Primary Prime>
+Token: Separator    Lexeme: )
+<Primary Prime> -> epsilon
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: Separator    Lexeme: ;
+<Statement List Prime> -> epsilon
 
-Syntax Error (Different Types) | line 7 | token: separator | lexeme: ; | cannot assign None to 'sum' which is integer
+Parsing finished: no syntax errors found.
+
+Assembly Code Listing
+1    PUSHI 1
+2    POPM 10002
+3    PUSHI 1
+4    POPM 10000
+5    POPM 10003
+6    PUSHI 2
+7    POPM 10004
+8    PUSHM 10000
+9    POPM 10005
+10   PUSHM 10004
+11   PUSHM 10002
+12   SUB
+13   PUSHM 10005
+14   DIV
+15   POPM 10006
+16   PUSHI 22
+17   PUSHI 7
+18   DIV
+19   POPM 10007
+20   PUSHM 10006
+21   PUSHM 10007
+22   MUL
+23   POPM 10006
+24   STDIN
+25   POPM 10001
+26   PUSHM 10000
+27   PUSHM 10001
+28   LES
+29   JUMPZ
+30   PUSHM 10003
+31   EQU
+32   JUMPZ
+33   POPM 10003
+34   JUMP
+35   POPM 10003
+36   PUSHM 10000
+37   PUSHI 1
+38   ADD
+39   POPM 10000
+40   JUMP 26
+41   PUSHM 10002
+42   PUSHM 10001
+43   ADD
+44   STDOUT
+
+Symbol Table
+Identifier     MemoryLocation   Type
+i              10000            integer
+max            10001            integer
+sum            10002            integer
+trueCheck      10003            boolean
+op             10004            integer
+op2            10005            integer
+math           10006            integer
+pi             10007            integer

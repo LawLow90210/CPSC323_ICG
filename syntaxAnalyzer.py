@@ -50,6 +50,9 @@ instr_address = 1
 #this helps do jumping :))
 jump_stack = []
 
+# define left which is like pour tracker for one side of tyhe expression
+left = ''
+
 #helper functions
 
 # returns current positions type
@@ -348,12 +351,14 @@ def compound():
     expect('}')
 
 def assign():
+    global left
     rule('<Assign> -> <Identifier> = <Expression> ;')
     # saves name so easier to read
+    print('in assign')
     name = cur_lex()
     identifier()
     expect('=')
-    t = expression()
+    t = expression(left)
     if symbol_table[name]['type'] != t:
         error('Different Types', f"cannot assign {t} to '{name}' which is {symbol_table[name]['type']}")
     # gen instru to POPM
@@ -401,19 +406,21 @@ def function_return():
     return_prime()
 
 def return_prime():
+    global left
     if is_(';'):
         rule('<Return Prime> -> ;')
         advance()
     else:
         rule('<Return Prime> -> <Expression> ;')
-        expression()
+        expression(left)
         expect(';')
 
 def function_print():
+    global left
     rule('<Print> -> put ( <Expression> ) ;')
     expect('put')
     expect('(')
-    expression()
+    expression(left)
     # gen instr for STD OUT
     gen_instr('STDOUT')
     expect(')')
@@ -441,10 +448,12 @@ def function_while():
 # Conditions and expressions
 
 def condition():
+    global left
     rule('<Condition> -> <Expression> <Relop> <Expression>')
-    left = expression()
+    left = expression(left)
     op = relop()
-    right = expression()
+    # HELP
+    right = expression(left)
     if left != right:
         error('Different Types', f'cannot compare {left} with {right}')
     # gen instr for relop
@@ -463,14 +472,20 @@ def relop():
     else:
         error('Missing operator', 'expected a relational operator')
 
-def expression():
+def expression(left_tracker):
+    global left
+    left_tracker = left
     rule('<Expression> -> <Term> <Expression Prime>')
     # save as var for tyep checking
     print("in expression")
-    t = term()
-    return expression_prime(t)
+    print()
+    left = term(left_tracker)
+    print(left)
+    return expression_prime(left)
 
-def expression_prime(left):
+def expression_prime(left_tracker):
+    global left
+    left_tracker = left
     print('in expression prime')
     if is_('+') or is_('-'):
         rule(f'<Expression Prime> -> {cur_lex()} <Term> <Expression Prime>')
@@ -478,34 +493,42 @@ def expression_prime(left):
         if cur_lex() == '+':
             op = 'ADD' 
         else:
-            'SUB' 
+            op = 'SUB' 
         advance()
         # saving as var for type checking
-        right = term()
+        right = term(left_tracker)
         check_arithmetic(left, right)
         gen_instr(op)
         # is an integer after 
         return expression_prime('integer')
     else:
         rule('<Expression Prime> -> epsilon')
+        print(left)
         return left
 
-def term():
+def term(left_tracker):
+    global left
+    left_tracker = left
     rule('<Term> -> <Factor> <Term Prime>')
     # saving as var for type checking
-    t = factor()
-    return term_prime(t)
+    # left = 
+    factor(left_tracker)
+    print('in term and left = ', left)
+    return term_prime(left_tracker)
 
-def term_prime(left):
+def term_prime(left_tracker):
+    global left
+    left_tracker = left
+    print('in term prime and left = ', left)
     if is_('*') or is_('/'):
         rule(f'<Term Prime> -> {cur_lex()} <Factor> <Term Prime>')
         # defining operator
         if cur_lex() == '*':
             op = 'MUL'
         else:
-            'DIV'
+            op = 'DIV'
         advance()
-        factor()
+        factor(left_tracker)
         gen_instr(op)
         # the result will be an integer so we return that
         return term_prime('integer')
@@ -513,22 +536,26 @@ def term_prime(left):
         rule('<Term Prime> -> epsilon')
         return left
 
-def factor():
+def factor(left_tracker):
+    global left
+    left_tracker = left
     if is_('-'):
         rule('<Factor> -> - <Primary>')
         advance()
         # pushes 0
         gen_instr('PUSHI', 0)
         # then pushes the # and saves to a var to help w type checking
-        t = primary()
-        check_arithmetic('integer', t)
+        left = primary()
+        check_arithmetic('integer', left)
         # now subtracts
         gen_instr('SUB')
     else:
         rule('<Factor> -> <Primary>')
-        primary()
+        left = primary()
+        print('in factor and left =', left)
 
 def primary():
+    global left
     if cur_type() == 'identifier':
         rule('<Primary> -> <Identifier> <Primary Prime>')
         # easier to read, get name for gen instru
@@ -539,6 +566,8 @@ def primary():
         primary_prime()
         return symbol_table[name]['type']
     elif cur_type() == 'integer':
+        
+        print('in primary')
         rule('<Primary> -> <Integer>')
         # generates instruction for PUHSI
         gen_instr('PUSHI', int(cur_lex()))  
@@ -547,7 +576,7 @@ def primary():
     elif is_('('):
         rule('<Primary> -> ( <Expression> )')
         advance()
-        t = expression()
+        t = expression(left)
         expect(')')
         return t
     elif is_('true'):
