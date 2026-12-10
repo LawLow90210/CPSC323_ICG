@@ -1,0 +1,4 @@
+@
+integer sum; !declarations!
+@
+sum = 0;

@@ -1,0 +1,36 @@
+Token: Separator    Lexeme: @
+<Rat26F> -> @ <Opt Declaration List> @ <Statement List>
+Token: Keyword      Lexeme: integer
+<Opt Declaration List> -> <Declaration List>
+<Declaration List> -> <Declaration> ; <Declaration List Prime>
+<Declaration> -> <Qualifier> <IDs>
+<Qualifier> -> integer | boolean
+Token: Identifier   Lexeme: i
+<IDs> -> <Identifier> <IDs Prime>
+Token: Separator    Lexeme: ,
+<IDs Prime> -> , <IDs>
+Token: Identifier   Lexeme: max
+<IDs> -> <Identifier> <IDs Prime>
+Token: Separator    Lexeme: ,
+<IDs Prime> -> , <IDs>
+Token: Identifier   Lexeme: sum
+<IDs> -> <Identifier> <IDs Prime>
+Token: Separator    Lexeme: ;
+<IDs Prime> -> epsilon
+Token: Separator    Lexeme: @
+<Declaration List Prime> -> epsilon
+Token: Identifier   Lexeme: sum
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <Assign>
+<Assign> -> <Identifier> = <Expression> ;
+Token: Operator     Lexeme: =
+Token: Integer      Lexeme: 0
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Integer>
+Token: Separator    Lexeme: ;
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+
+Syntax Error (Different Types) | line 5 | token: separator | lexeme: ; | cannot assign None to 'sum' which is integer

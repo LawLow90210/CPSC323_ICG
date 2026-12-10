@@ -1,9 +1,10 @@
 ! this comment is for the over 21 lines of code test !
 @
-integer i, max, sum, trueCheck; !declarations!
+integer i, max, sum; !declarations!
+boolean trueCheck; 
 integer op, op2, math, pi; !more declarations!
 @
-sum = 0;
+sum = 1;
 i = 1;
 trueCheck = false;
 op = 2;

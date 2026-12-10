@@ -1,0 +1,4 @@
+Token: Keyword      Lexeme: while
+<Rat26F> -> @ <Opt Declaration List> @ <Statement List>
+
+Syntax Error (Missing/unexpected symbol) | line 1 | token: keyword | lexeme: while | expected '@'

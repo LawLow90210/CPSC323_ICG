@@ -26,10 +26,12 @@ class ParseError(Exception):
 
 # test file input & output storage variables
 
-test_input = 'easyInput02.txt'
+test_input = 'over21Test.txt'
 # test_input = 'hardInput.txt'
 # test_input = 'hardInput.txt'
-test_output = 'output.txt'
+test_output = 'over21Output.txt'
+# test_input = 'test.txt'
+# test_output = 'output.txt'
 
 #### Starts stuff for ICG
 
@@ -464,10 +466,12 @@ def relop():
 def expression():
     rule('<Expression> -> <Term> <Expression Prime>')
     # save as var for tyep checking
+    print("in expression")
     t = term()
     return expression_prime(t)
 
 def expression_prime(left):
+    print('in expression prime')
     if is_('+') or is_('-'):
         rule(f'<Expression Prime> -> {cur_lex()} <Term> <Expression Prime>')
         # chooses which operator 

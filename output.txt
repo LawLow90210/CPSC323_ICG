@@ -5,14 +5,6 @@ Token: Keyword      Lexeme: integer
 <Declaration List> -> <Declaration> ; <Declaration List Prime>
 <Declaration> -> <Qualifier> <IDs>
 <Qualifier> -> integer | boolean
-Token: Identifier   Lexeme: i
-<IDs> -> <Identifier> <IDs Prime>
-Token: Separator    Lexeme: ,
-<IDs Prime> -> , <IDs>
-Token: Identifier   Lexeme: max
-<IDs> -> <Identifier> <IDs Prime>
-Token: Separator    Lexeme: ,
-<IDs Prime> -> , <IDs>
 Token: Identifier   Lexeme: sum
 <IDs> -> <Identifier> <IDs Prime>
 Token: Separator    Lexeme: ;
@@ -33,4 +25,4 @@ Token: Separator    Lexeme: ;
 <Term Prime> -> epsilon
 <Expression Prime> -> epsilon
 
-Syntax Error (Different Types) | line 5 | token: separator | lexeme: ; | cannot assign None to 'sum' which is integer
+Syntax Error (Different Types) | line 4 | token: separator | lexeme: ; | cannot assign None to 'sum' which is integer
