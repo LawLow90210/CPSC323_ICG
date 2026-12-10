@@ -1,0 +1,17 @@
+! this comment is for the over 21 lines of code test !
+@
+integer i, max, sum; !declarations!
+@
+sum = 0;
+i = 1;
+trueCheck = false;
+get (max);
+while (i < max) 
+if (trueCheck = true)
+sum = sum + i;
+trueCheck = false;
+else(trueCheck = false)
+i = i + 1;
+trueCheck = true;
+
+put (sum + max);
